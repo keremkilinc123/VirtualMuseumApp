@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="glass-panel text-center mb-4 py-4 shadow-lg">
+    <h1 class="display-5 fw-bold mb-1">🎨 Artists</h1>
+    <p class="lead text-white-50 mb-0">Discover the artists behind our collection and their art movements.</p>
+</div>
+
+{% if artists %}
+<div class="row g-4">
+    {% for ar in artists %}
+    <div class="col-md-4">
+        <div class="glass-panel p-4 h-100 shadow-lg" style="border:1px solid rgba(255,255,255,0.1); transition:all 0.35s ease;"
+             onmouseover="this.style.transform='translateY(-5px)'; this.style.borderColor='rgba(255,193,7,0.35)'"
+             onmouseout="this.style.transform='translateY(0)'; this.style.borderColor='rgba(255,255,255,0.1)'">
+
+            <!-- Avatar + Ad -->
+            <div class="d-flex align-items-center gap-3 mb-3">
+                <div class="rounded-circle d-flex align-items-center justify-content-center fw-bold"
+                     style="width:46px; height:46px; background:linear-gradient(135deg,rgba(255,193,7,0.25),rgba(255,193,7,0.1)); border:1px solid rgba(255,193,7,0.4); font-size:1.2rem; flex-shrink:0;">
+                    {{ ar.name[0] }}
+                </div>
+                <div>
+                    <h6 class="fw-bold mb-0">{{ ar.name }}</h6>
+                    <small class="text-white-50">
+                        {{ ar.nationality or 'Unknown' }}
+                        {% if ar.birth_year %}· {{ ar.birth_year }}–{{ ar.death_year or 'present' }}{% endif %}
+                    </small>
+                </div>
+            </div>
+
+            <!-- Bio -->
+            {% if ar.bio %}
+            <p class="small text-white-50 mb-3" style="line-height:1.5;">
+                {{ ar.bio[:100] }}{% if ar.bio|length > 100 %}…{% endif %}
+            </p>
+            {% endif %}
+
+            <!-- İstatistikler -->
+            <div class="d-flex gap-2 mb-3">
+                <div class="text-center flex-fill py-2 rounded-3" style="background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.08);">
+                    <div class="fw-bold text-warning">{{ ar.movement_count }}</div>
+                    <div style="font-size:0.65rem; color:rgba(255,255,255,0.45);">Movements</div>
+                </div>
+                <div class="text-center flex-fill py-2 rounded-3" style="background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.08);">
+                    <div class="fw-bold text-info">{{ ar.artifact_count }}</div>
+                    <div style="font-size:0.65rem; color:rgba(255,255,255,0.45);">Artifacts</div>
+                </div>
+            </div>
+
+            <!-- Akımlar -->
+            {% if ar.movements %}
+            <div class="d-flex flex-wrap gap-1">
+                {% for mv in ar.movements.split(', ') %}
+                <span class="badge" style="background:rgba(255,255,255,0.1); border:1px solid rgba(255,255,255,0.15); font-weight:400; font-size:0.68rem; color:rgba(255,255,255,0.75); border-radius:20px; padding:3px 9px;">
+                    {{ mv }}
+                </span>
+                {% endfor %}
+            </div>
+            {% else %}
+            <span class="text-white-50 small">No movement data.</span>
+            {% endif %}
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="glass-panel text-center py-5 shadow-lg">
+    <i class="fas fa-palette fa-4x mb-3 opacity-25"></i>
+    <h4>No Artists Found</h4>
+    <p class="text-white-50">There are no artists in the database yet.</p>
+</div>
+{% endif %}
+
+{% endblock %}

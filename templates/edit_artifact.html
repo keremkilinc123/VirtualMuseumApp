@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="d-flex justify-content-center align-items-center" style="min-height: 85vh;">
+    <div class="glass-panel p-5 col-md-8 shadow-lg">
+        <h2 class="mb-4 text-center">✏️ Edit Artifact</h2>
+        
+        <form action="{{ url_for('edit_artifact', id=artifact.artifact_id) }}" method="POST" id="editForm">
+            <!-- 1. Satır: Başlık ve Dönem -->
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label small opacity-75">Title</label>
+                    <input type="text" name="title" class="form-control bg-dark text-white border-0 py-2" value="{{ artifact.title }}" required>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label small opacity-75">Era</label>
+                    <input type="text" name="era" class="form-control bg-dark text-white border-0 py-2" value="{{ artifact.era }}" required>
+                </div>
+            </div>
+
+            <!-- 2. Satır: Teknik, Materyal ve Boyut -->
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <label class="form-label small opacity-75">Technique</label>
+                    <input type="text" name="technique" class="form-control bg-dark text-white border-0 py-2" value="{{ artifact.technique }}">
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label class="form-label small opacity-75">Material</label>
+                    <input type="text" name="material" class="form-control bg-dark text-white border-0 py-2" value="{{ artifact.material }}">
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label class="form-label small opacity-75">Dimensions</label>
+                    <input type="text" name="dimensions" class="form-control bg-dark text-white border-0 py-2" value="{{ artifact.dimensions }}">
+                </div>
+            </div>
+
+            <!-- 3. Satır: Görsel Linki -->
+            <div class="mb-3">
+                <label class="form-label small opacity-75">Image URL</label>
+                <input type="text" id="imageUrlInput" name="image_url" class="form-control bg-dark text-white border-0 py-2" 
+                       value="{{ artifact.image_url }}" 
+                       placeholder="https://example.com/image.jpg"
+                       required>
+            </div>
+
+            <!-- 4. Satır: Açıklama -->
+            <div class="mb-3">
+                <label class="form-label small opacity-75">Description</label>
+                <textarea name="description" class="form-control bg-dark text-white border-0" rows="4">{{ artifact.description }}</textarea>
+            </div>
+
+            <!-- Butonlar -->
+            <div class="d-flex justify-content-between mt-4">
+                <a href="{{ url_for('dashboard') }}" class="btn btn-outline-light px-4 border-secondary text-secondary">Cancel</a>
+                <button type="submit" class="btn btn-warning px-5 text-dark fw-bold" style="border: none;">
+                    Update Artifact
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    // Form gönderilmeden önce URL'deki parantezleri sessizce temizleyen fonksiyon
+    document.getElementById('editForm').addEventListener('submit', function(e) {
+        const urlInput = document.getElementById('imageUrlInput');
+        let rawUrl = urlInput.value.trim();
+        
+        // Markdown formatını temizle: [text](url) -> url
+        const markdownRegex = /\[.*\]\((.*)\)/;
+        const match = rawUrl.match(markdownRegex);
+        if (match && match[1]) {
+            rawUrl = match[1];
+        }
+
+        // Kalan tüm köşeli veya normal parantezleri temizle
+        let cleanUrl = rawUrl.replace(/[\[\]\(\)]/g, '');
+        
+        // Temizlenmiş URL'yi inputa geri bas
+        urlInput.value = cleanUrl;
+    });
+</script>
+
+<style>
+    .form-control:focus {
+        background-color: #1a1d20 !important;
+        color: white;
+        box-shadow: 0 0 0 0.25rem rgba(255, 193, 7, 0.25);
+        border: 1px solid #ffc107 !important;
+    }
+    .glass-panel {
+        background: rgba(255, 255, 255, 0.05);
+        backdrop-filter: blur(15px);
+        border-radius: 20px;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+</style>
+{% endblock %}

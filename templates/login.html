@@ -1,0 +1,168 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="d-flex justify-content-center align-items-center" style="min-height: 82vh;">
+    <div class="glass-card auth-card-animate" style="width: 440px; max-width: 95vw;">
+
+        <!-- Logo -->
+        <div class="auth-logo">
+            <span class="museum-icon">🏛️</span>
+            <h4>VIRTUAL MUSEUM</h4>
+            <p>Access your account to explore the collection</p>
+        </div>
+
+        <!-- Flash Mesajları -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            {% for category, message in messages %}
+              <div class="alert alert-{{ category if category != 'message' else 'info' }} alert-glass border-0 mb-3 py-2 small">
+                {{ message }}
+              </div>
+            {% endfor %}
+          {% endif %}
+        {% endwith %}
+
+        <!-- Staff / Visitor Sekme Sistemi -->
+        <div class="auth-tabs" id="authTabs">
+            <button class="auth-tab active" id="tab-login-btn" onclick="switchTab('login')">
+                🔑 Login
+            </button>
+            <button class="auth-tab" id="tab-register-btn" onclick="switchTab('register')">
+                ✍️ Register (Visitor)
+            </button>
+        </div>
+
+        <!-- LOGIN FORMU -->
+        <div id="panel-login">
+            <!-- Kullanıcı tipi göstergesi -->
+            <div class="d-flex gap-2 mb-4">
+                <div class="flex-fill text-center py-2 rounded-3" style="background:rgba(255,193,7,0.15); border:1px solid rgba(255,193,7,0.3); font-size:0.78rem;">
+                    <span style="color:#ffc107;">⚙️ Staff</span><br>
+                    <span class="opacity-50" style="font-size:0.68rem;">Admin / Curator</span>
+                </div>
+                <div class="flex-fill text-center py-2 rounded-3" style="background:rgba(13,202,240,0.12); border:1px solid rgba(13,202,240,0.3); font-size:0.78rem;">
+                    <span style="color:#0dcaf0;">👤 Visitor</span><br>
+                    <span class="opacity-50" style="font-size:0.68rem;">Museum Visitor</span>
+                </div>
+            </div>
+
+            <form action="{{ url_for('login') }}" method="POST" id="login-form">
+                <div class="mb-3">
+                    <label class="form-label small opacity-75">
+                        <i class="fas fa-envelope me-1"></i>Email Address
+                    </label>
+                    <input type="email" name="email" id="login-email"
+                           class="form-control form-control-glass"
+                           placeholder="your@email.com" required autocomplete="email">
+                </div>
+                <div class="mb-4">
+                    <label class="form-label small opacity-75">
+                        <i class="fas fa-lock me-1"></i>Password
+                    </label>
+                    <input type="password" name="password" id="login-password"
+                           class="form-control form-control-glass"
+                           placeholder="••••••••" required autocomplete="current-password">
+                </div>
+                <button type="submit" class="btn btn-custom w-100">
+                    <i class="fas fa-sign-in-alt me-2"></i>LOGIN
+                </button>
+            </form>
+
+            <div class="auth-divider mt-4">Demo Accounts</div>
+            <div class="row g-2">
+                <div class="col-6">
+                    <div class="p-2 rounded-3 text-center" style="background:rgba(255,255,255,0.06); font-size:0.72rem; cursor:pointer;"
+                         onclick="fillLogin('kerem@museum.com','hash_1')">
+                        <div class="text-warning mb-1">⚙️ Staff</div>
+                        <code class="text-white-50">kerem@museum.com</code><br>
+                        <code class="text-white-50">hash_1</code>
+                    </div>
+                </div>
+                <div class="col-6">
+                    <div class="p-2 rounded-3 text-center" style="background:rgba(255,255,255,0.06); font-size:0.72rem; cursor:pointer;"
+                         onclick="fillLogin('ali@museum.com','hash_3')">
+                        <div class="text-info mb-1">👤 Visitor</div>
+                        <code class="text-white-50">ali@museum.com</code><br>
+                        <code class="text-white-50">hash_3</code>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- REGISTER FORMU (Visitor) -->
+        <div id="panel-register" style="display:none;">
+            <p class="small text-white-50 mb-4 text-center">
+                Create a visitor account to plan tours and track exhibitions.
+            </p>
+            <form action="{{ url_for('register') }}" method="POST">
+                <div class="mb-3">
+                    <label class="form-label small opacity-75">
+                        <i class="fas fa-user me-1"></i>Full Name
+                    </label>
+                    <input type="text" name="name" class="form-control form-control-glass"
+                           placeholder="Your full name" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label small opacity-75">
+                        <i class="fas fa-envelope me-1"></i>Email Address
+                    </label>
+                    <input type="email" name="email" class="form-control form-control-glass"
+                           placeholder="your@email.com" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label small opacity-75">
+                        <i class="fas fa-lock me-1"></i>Password
+                    </label>
+                    <input type="password" name="password" class="form-control form-control-glass"
+                           placeholder="Create a password" required minlength="4">
+                </div>
+                <div class="mb-4">
+                    <label class="form-label small opacity-75">
+                        <i class="fas fa-heart me-1"></i>Art Preferences
+                        <span class="opacity-50">(optional)</span>
+                    </label>
+                    <input type="text" name="preferences" class="form-control form-control-glass"
+                           placeholder="e.g. Renaissance, Baroque, Sculpture">
+                </div>
+                <button type="submit" class="btn btn-custom w-100">
+                    <i class="fas fa-user-plus me-2"></i>CREATE ACCOUNT
+                </button>
+            </form>
+        </div>
+
+    </div>
+</div>
+
+<script>
+function switchTab(tab) {
+    const loginPanel    = document.getElementById('panel-login');
+    const registerPanel = document.getElementById('panel-register');
+    const loginBtn      = document.getElementById('tab-login-btn');
+    const registerBtn   = document.getElementById('tab-register-btn');
+
+    if (tab === 'login') {
+        loginPanel.style.display    = 'block';
+        registerPanel.style.display = 'none';
+        loginBtn.classList.add('active');
+        registerBtn.classList.remove('active');
+    } else {
+        loginPanel.style.display    = 'none';
+        registerPanel.style.display = 'block';
+        registerBtn.classList.add('active');
+        loginBtn.classList.remove('active');
+    }
+}
+
+function fillLogin(email, pwd) {
+    document.getElementById('login-email').value    = email;
+    document.getElementById('login-password').value = pwd;
+}
+
+// URL'de ?tab=register varsa register sekmesini aç
+window.addEventListener('DOMContentLoaded', () => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('tab') === 'register') switchTab('register');
+});
+</script>
+
+{% endblock %}

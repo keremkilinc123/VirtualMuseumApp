@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="d-flex justify-content-center align-items-center" style="min-height: 85vh;">
+    <div class="glass-panel p-5 col-md-8 shadow-lg">
+        <h2 class="mb-4 text-center">✨ Add New Artifact</h2>
+        
+        <form action="{{ url_for('add_artifact') }}" method="POST">
+            <!-- 1. Satır: Başlık ve Dönem -->
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label small opacity-75">Title</label>
+                    <input type="text" name="title" class="form-control bg-dark text-white border-0 py-2" placeholder="e.g. Anatolian Sphinx" required>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label small opacity-75">Era</label>
+                    <input type="text" name="era" class="form-control bg-dark text-white border-0 py-2" placeholder="e.g. Hittite Period" required>
+                </div>
+            </div>
+
+            <!-- 2. Satır: Teknik, Materyal ve Boyut (Yeni Eklenenler) -->
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <label class="form-label small opacity-75">Technique</label>
+                    <input type="text" name="technique" class="form-control bg-dark text-white border-0 py-2" placeholder="e.g. Oil on Canvas">
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label class="form-label small opacity-75">Material</label>
+                    <input type="text" name="material" class="form-control bg-dark text-white border-0 py-2" placeholder="e.g. Limestone">
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label class="form-label small opacity-75">Dimensions</label>
+                    <input type="text" name="dimensions" class="form-control bg-dark text-white border-0 py-2" placeholder="e.g. 50x70 cm">
+                </div>
+            </div>
+
+            <!-- 3. Satır: Görsel Linki -->
+            <div class="mb-3">
+                <label class="form-label small opacity-75">Image URL</label>
+                <input type="text" name="image_url" class="form-control bg-dark text-white border-0 py-2" placeholder="https://..." required>
+            </div>
+
+            <!-- 4. Satır: Açıklama -->
+            <div class="mb-3">
+                <label class="form-label small opacity-75">Description</label>
+                <textarea name="description" class="form-control bg-dark text-white border-0" rows="3" placeholder="Describe the artifact's historical significance..."></textarea>
+            </div>
+
+            <!-- Butonlar -->
+            <div class="d-flex justify-content-between mt-4">
+                <a href="{{ url_for('dashboard') }}" class="btn btn-outline-light px-4 border-secondary text-secondary">Cancel</a>
+                <button type="submit" class="btn btn-success px-5 fw-bold" style="background-color: #28a745; border: none;">
+                    Save Artifact
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<style>
+    /* Input odaklandığında parlamayı engellemek ve stili korumak için */
+    .form-control:focus {
+        background-color: #1a1d20 !important;
+        color: white;
+        box-shadow: 0 0 0 0.25rem rgba(40, 167, 69, 0.25);
+        border: 1px solid #28a745 !important;
+    }
+    .glass-panel {
+        background: rgba(255, 255, 255, 0.05);
+        backdrop-filter: blur(15px);
+        border-radius: 20px;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+</style>
+{% endblock %}

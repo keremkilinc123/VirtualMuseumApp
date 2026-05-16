@@ -1,0 +1,177 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="row mb-4">
+    <div class="col-md-12">
+        <div class="glass-panel p-4 shadow-lg">
+            <h2 class="text-center mb-4">Artifact Collection</h2>
+            
+            <!-- Arama ve Dönem Filtreleme Formu -->
+            <form action="{{ url_for('gallery') }}" method="GET" class="row g-3">
+                
+                <!-- Arama Girişi -->
+                <div class="col-md-6">
+                    <div class="input-group">
+                        <span class="input-group-text bg-transparent border-secondary text-secondary">
+                            <i class="fas fa-search"></i>
+                        </span>
+                        <input type="text" name="search" class="form-control bg-transparent border-secondary text-white" 
+                               placeholder="Search by era, title or description..." 
+                               value="{{ request.args.get('search', '') }}">
+                    </div>
+                </div>
+
+                <!-- Dönem Seçici (Era Filter) -->
+                <div class="col-md-4">
+                    <select name="era" class="form-select bg-transparent border-secondary text-white custom-select">
+                        <option value="All Eras" class="text-dark">All Eras</option>
+                        {% set eras = ["Hittite", "Phrygian", "Lydian", "Urartian", "Roman", "Byzantine"] %}
+                        {% for era in eras %}
+                            <option value="{{ era }}" class="text-dark" 
+                                    {% if request.args.get('era') == era %}selected{% endif %}>
+                                {{ era }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <!-- Filtrele Butonu -->
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-warning w-100 fw-bold shadow-sm">
+                        Filter
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Eser Listeleme Alanı -->
+<div class="row">
+    {% for art in artifacts %}
+    <div class="col-md-4 mb-4">
+        <div class="glass-panel h-100 d-flex flex-column artifact-card">
+            <!-- OPTİMİZE EDİLMİŞ RESİM ALANI -->
+            <div class="img-container mb-3 shadow-sm">
+                <!-- Resim Yükleme Esnasında Arka Planda Dönecek İkon -->
+                <div class="loading-placeholder">
+                    <i class="fas fa-image fa-2x opacity-25"></i>
+                </div>
+                
+                <img src="{{ art.image_url or 'https://via.placeholder.com/400x300?text=No+Image+Provided' }}" 
+                     class="img-fluid w-100 h-100 artifact-img" 
+                     alt="{{ art.title }}"
+                     loading="lazy"
+                     onerror="this.onerror=null; this.src='https://via.placeholder.com/400x300?text=Image+Not+Found';">
+            </div>
+            
+            <h5 class="fw-bold text-white px-2">{{ art.title }}</h5>
+            <div class="mb-2 px-2">
+                <span class="badge bg-info bg-opacity-10 text-info border border-info border-opacity-25">{{ art.era }}</span>
+                <span class="badge bg-secondary bg-opacity-10 text-secondary border border-secondary border-opacity-25">{{ art.technique }}</span>
+            </div>
+            
+            <p class="small text-light opacity-75 flex-grow-1 px-2">
+                {{ art.description[:100] }}{% if art.description|length > 100 %}...{% endif %}
+            </p>
+            
+            <div class="mt-3 p-2">
+                <a href="{{ url_for('artifact_details', id=art.artifact_id) }}" class="btn btn-sm btn-outline-light w-100 border-secondary view-btn">
+                    View Details
+                </a>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <!-- AKILLI BOŞ DURUM -->
+    <div class="col-12 text-center py-5">
+        <div class="glass-panel p-5 shadow-lg border border-secondary border-opacity-25">
+            <div class="mb-4">
+                <i class="fas fa-search-minus fa-4x text-warning opacity-50"></i>
+            </div>
+            <h3 class="fw-bold text-white">No Results Found</h3>
+            <p class="text-white-50 mx-auto" style="max-width: 500px;">
+    {% if request.args.get('search') or request.args.get('era') != 'All Eras' %}
+        No artifact found in our collection matching your criteria (<strong>{{ request.args.get('search', '...') }}</strong>).
+    {% else %}
+        There are no artifacts to display in the database yet.
+    {% endif %}
+</p>
+            <div class="mt-4">
+                <a href="{{ url_for('gallery') }}" class="btn btn-outline-warning px-4">
+                    <i class="fas fa-sync-alt me-2"></i>Clear All Filters & Reset
+                </a>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<style>
+    /* Select Menüsü */
+    .custom-select option {
+        background-color: #212529 !important;
+        color: white !important;
+    }
+    
+    /* Kart Yapısı */
+    .artifact-card {
+        transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        overflow: hidden;
+    }
+
+    .artifact-card:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 15px 30px rgba(0,0,0,0.5);
+        border-color: rgba(255, 193, 7, 0.4);
+    }
+
+    /* RESİM OPTİMİZASYONU CSS */
+    .img-container {
+        height: 220px; 
+        overflow: hidden; 
+        border-radius: 12px;
+        position: relative;
+        background: rgba(0, 0, 0, 0.2);
+    }
+
+    .loading-placeholder {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        z-index: 0;
+    }
+
+    .artifact-img {
+        object-fit: cover;
+        position: relative;
+        z-index: 1;
+        transition: transform 0.6s ease, filter 0.6s ease;
+        filter: brightness(0.9);
+    }
+
+    .artifact-card:hover .artifact-img {
+        transform: scale(1.1);
+        filter: brightness(1.1);
+    }
+
+    /* Detay Butonu Animasyonu */
+    .view-btn {
+        transition: all 0.3s ease;
+    }
+
+    .artifact-card:hover .view-btn {
+        background-color: white;
+        color: black !important;
+    }
+
+    .glass-panel {
+        background: rgba(255, 255, 255, 0.05);
+        backdrop-filter: blur(10px);
+        border-radius: 15px;
+    }
+</style>
+
+{% endblock %}

@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="glass-panel text-center py-5 shadow-lg" style="margin-top: 50px;">
+    <h1 class="display-3 fw-bold mb-4">VIRTUAL MUSEUM</h1>
+    <p class="lead mb-5 text-light">Digitally managing artworks, complex metadata, and curated exhibition periods.</p>
+    
+    <div class="row justify-content-center g-4">
+        <div class="col-md-4">
+            <div class="p-4 border border-light border-opacity-25 rounded-4 bg-white bg-opacity-10">
+                <h3>Explore</h3>
+                <p class="small">Search through thousands of artifacts with advanced filters.</p>
+                <a href="/gallery" class="btn btn-glass w-100">Go to Gallery</a>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="p-4 border border-light border-opacity-25 rounded-4 bg-white bg-opacity-10">
+                <h3>Admin</h3>
+                <p class="small">Staff login for cataloging and exhibition planning.</p>
+                <a href="/login" class="btn btn-glass w-100">Staff Login</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

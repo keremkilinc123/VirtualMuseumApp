@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="container py-5">
+    <!-- Üst Navigasyon: Geri Dön Butonu -->
+    <div class="mb-4 d-flex justify-content-between align-items-center">
+        <a href="{{ url_for('gallery') }}" class="btn btn-outline-light border-secondary px-4 shadow-sm">
+            <i class="fas fa-arrow-left me-2"></i>Back to Gallery
+        </a>
+        {% if session.get('is_staff') %}
+        <a href="{{ url_for('edit_artifact', id=artifact.artifact_id) }}" class="btn btn-warning px-4 fw-bold shadow">
+            <i class="fas fa-edit me-2"></i>Edit Artifact
+        </a>
+        {% endif %}
+    </div>
+
+    <div class="row g-5">
+        <!-- SOL: Eser Görseli -->
+        <div class="col-lg-6">
+            <div class="glass-panel p-3 shadow-lg d-flex align-items-center justify-content-center" 
+                 style="min-height: 450px; background: rgba(255,255,255,0.03); border-radius: 20px;">
+                <img src="{{ artifact.image_url }}" 
+                     class="img-fluid rounded-3 shadow-lg" 
+                     alt="{{ artifact.title }}"
+                     style="max-height: 600px; object-fit: contain; border: 1px solid rgba(255,255,255,0.1);">
+            </div>
+        </div>
+
+        <!-- SAĞ: Detaylar -->
+        <div class="col-lg-6">
+            <div class="glass-panel p-5 shadow-lg h-100" style="background: rgba(255,255,255,0.05); border-radius: 20px;">
+                <div class="mb-4">
+                    <span class="badge bg-warning text-dark mb-2 px-3 py-2 fs-6">{{ artifact.era }}</span>
+                    <h1 class="display-4 fw-bold text-white mb-0">{{ artifact.title }}</h1>
+                </div>
+                
+                <hr class="border-secondary opacity-25 my-4">
+
+                <!-- Teknik Bilgi Kartları -->
+                <div class="row g-3 mb-4">
+                    <div class="col-sm-6">
+                        <div class="p-3 rounded-3" style="background: rgba(255,255,255,0.05);">
+                            <small class="text-secondary text-uppercase d-block mb-1">Technique</small>
+                            <span class="text-light fw-semibold">{{ artifact.technique }}</span>
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="p-3 rounded-3" style="background: rgba(255,255,255,0.05);">
+                            <small class="text-secondary text-uppercase d-block mb-1">Material</small>
+                            <span class="text-light fw-semibold">{{ artifact.material }}</span>
+                        </div>
+                    </div>
+                    <div class="col-12">
+                        <div class="p-3 rounded-3" style="background: rgba(255,255,255,0.05);">
+                            <small class="text-secondary text-uppercase d-block mb-1">Dimensions</small>
+                            <span class="text-light fw-semibold">{{ artifact.dimensions }}</span>
+                        </div>
+                    </div>
+                </div>
+
+                <hr class="border-secondary opacity-25 my-4">
+
+                <!-- Açıklama -->
+                <div class="description-box">
+                    <h5 class="text-secondary mb-3">About the Artifact</h5>
+                    <p class="text-light opacity-75 fs-5" style="line-height: 1.8; text-align: justify;">
+                        {{ artifact.description }}
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Cam Efekti Tasarımı */
+    .glass-panel {
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    
+    h1 {
+        text-shadow: 0 4px 10px rgba(0,0,0,0.5);
+    }
+
+    .badge {
+        letter-spacing: 1px;
+    }
+</style>
+
+{% endblock %}

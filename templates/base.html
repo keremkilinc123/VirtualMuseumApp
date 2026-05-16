@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MUSEUM | Virtual Collection</title>
+    <meta name="referrer" content="no-referrer">
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <!-- Animate.css -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css">
+    
+    <style>
+        body {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            min-height: 100vh;
+            font-family: 'Poppins', sans-serif;
+            color: white;
+            overflow-x: hidden;
+        }
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 15px;
+            padding: 20px;
+        }
+        .navbar {
+            background: rgba(0, 0, 0, 0.2) !important;
+            backdrop-filter: blur(10px);
+        }
+        .nav-link {
+            transition: 0.3s;
+            border-bottom: 2px solid transparent;
+        }
+        .nav-link:hover, .nav-link.active {
+            color: #ffc107 !important;
+            border-bottom: 2px solid #ffc107;
+        }
+        .btn-glass {
+            background: rgba(255, 255, 255, 0.2);
+            border: 1px solid white;
+            color: white;
+            transition: 0.3s;
+        }
+        .btn-glass:hover {
+            background: white;
+            color: #1e3c72;
+        }
+        .alert-glass {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: white;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigasyon Barı -->
+    <nav class="navbar navbar-expand-lg navbar-dark mb-4 sticky-top">
+        <div class="container">
+            <a class="navbar-brand fw-bold animate__animated animate__fadeInLeft" href="{{ url_for('index') }}">🏛️ VIRTUAL MUSEUM</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <div class="navbar-nav ms-auto align-items-center">
+                    <a class="nav-link px-3 {{ 'active' if request.path == url_for('gallery') }}" href="{{ url_for('gallery') }}">Gallery</a>
+                    <a class="nav-link px-3 {{ 'active' if request.path == url_for('exhibitions') }}" href="{{ url_for('exhibitions') }}">Exhibitions</a>
+                    <a class="nav-link px-3 {{ 'active' if request.path == url_for('artists') }}" href="{{ url_for('artists') }}">Artists</a>
+                    <a class="nav-link px-3 {{ 'active' if request.path == url_for('virtual_tour') }}" href="{{ url_for('virtual_tour') }}">Virtual Tours</a>
+                    
+                    {% if session.get('user_id') %}
+                        {% if session.get('is_staff') %}
+                        <a class="nav-link text-warning px-3 {{ 'active' if request.path == url_for('dashboard') }}" href="{{ url_for('dashboard') }}">
+                            <i class="fas fa-user-cog"></i> Dashboard
+                        </a>
+                        {% elif session.get('is_visitor') %}
+                        <a class="nav-link text-info px-3 {{ 'active' if request.path == url_for('visitor_dashboard') }}" href="{{ url_for('visitor_dashboard') }}">
+                            <i class="fas fa-user"></i> My Dashboard
+                        </a>
+                        {% endif %}
+                        <span class="nav-link px-2 opacity-50 small d-none d-lg-block">|</span>
+                        <span class="nav-link px-2 text-white-50 small d-none d-lg-block">{{ session.name }}</span>
+                        <a class="nav-link px-3" href="{{ url_for('logout') }}">Logout</a>
+                    {% else %}
+                        <a class="nav-link btn btn-glass px-4 ms-lg-3" href="{{ url_for('login') }}">Login</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Mesaj Bildirim Alanı -->
+    <div class="container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            {% for category, message in messages %}
+              <div class="alert alert-{{ category if category != 'message' else 'info' }} alert-dismissible fade show alert-glass border-0 animate__animated animate__shakeX" role="alert">
+                <div class="d-flex align-items-center">
+                    {% if category == 'success' %}
+                        <i class="fas fa-check-circle me-2"></i>
+                    {% elif category == 'danger' %}
+                        <i class="fas fa-exclamation-triangle me-2"></i>
+                    {% else %}
+                        <i class="fas fa-info-circle me-2"></i>
+                    {% endif %}
+                    {{ message }}
+                </div>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="alert" aria-label="Close"></button>
+              </div>
+            {% endfor %}
+          {% endif %}
+        {% endwith %}
+    </div>
+
+    <!-- Ana İçerik Alanı -->
+    <div class="container animate__animated animate__fadeIn">
+        {% block content %}{% endblock %}
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

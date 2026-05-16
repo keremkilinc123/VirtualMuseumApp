@@ -1,0 +1,500 @@
+{% extends "base.html" %}
+{% block content %}
+
+<!-- Top Panel -->
+<div class="glass-panel mb-4 p-4 d-flex justify-content-between align-items-center shadow-lg">
+    <div>
+        <h2 class="m-0 fw-bold">⚙️ Admin Dashboard</h2>
+        <p class="text-white-50 m-0 small">Inventory management &amp; analysis panel — 5 Advanced Queries</p>
+    </div>
+    <a href="{{ url_for('add_artifact') }}" class="btn btn-success px-4 py-2 fw-bold">
+        <i class="fas fa-plus me-2"></i>+ Add New Artifact
+    </a>
+</div>
+
+<!-- Statistics Cards -->
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="glass-panel p-3 text-center shadow-sm border-start border-primary border-4">
+            <small class="text-uppercase text-white-50 fw-bold" style="font-size:0.7rem;">Total Artifacts</small>
+            <h3 class="m-0 fw-bold text-primary">{{ total_count }}</h3>
+        </div>
+    </div>
+    {% for stat in era_stats %}
+    <div class="col-md-3 mb-3">
+        <div class="glass-panel p-3 text-center shadow-sm border-start border-info border-4">
+            <small class="text-uppercase text-white-50 fw-bold" style="font-size:0.7rem;">{{ stat.era }}</small>
+            <h3 class="m-0 fw-bold text-info">{{ stat.count }}</h3>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<!-- ═══ MAIN TAB SYSTEM ══════════════════════════════════════════════════ -->
+<ul class="nav nav-pills mb-4 gap-2" id="dashTabs" role="tablist">
+    <li class="nav-item">
+        <a class="nav-link active fw-bold" href="#tab-queries" data-bs-toggle="pill" id="pill-queries">
+            <i class="fas fa-chart-bar me-1"></i>Advanced Queries
+        </a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link fw-bold" href="#tab-artifacts" data-bs-toggle="pill" id="pill-artifacts">
+            <i class="fas fa-archive me-1"></i>Artifacts
+        </a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link fw-bold" href="#tab-exhibitions" data-bs-toggle="pill" id="pill-exhibitions">
+            <i class="fas fa-theater-masks me-1"></i>Exhibitions
+        </a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link fw-bold" href="#tab-artists" data-bs-toggle="pill" id="pill-artists">
+            <i class="fas fa-palette me-1"></i>Artists
+        </a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link fw-bold" href="#tab-analytics" data-bs-toggle="pill" id="pill-analytics">
+            <i class="fas fa-chart-pie me-1"></i>Analytics
+        </a>
+    </li>
+</ul>
+
+<div class="tab-content">
+
+<!-- ═══ TAB 1: ADVANCED QUERIES ════════════════════════════════════════════ -->
+<div class="tab-pane fade show active" id="tab-queries">
+
+    <!-- QUERY 1 -->
+    <div class="glass-panel p-4 mb-4 shadow-lg">
+        <h5 class="fw-bold mb-1 text-warning">
+            <i class="fas fa-chart-bar me-2"></i>Query 1 — Exhibition Theme Analysis
+            <small class="text-white-50 fw-normal">(GROUP BY &amp; COUNT)</small>
+        </h5>
+        <p class="small text-white-50 mb-3">Which technique is used in how many artifacts? All exhibitions are merged and analyzed.</p>
+        {% if query1_theme_analysis %}
+        <div class="table-responsive">
+            <table class="table table-dark table-sm table-hover m-0">
+                <thead><tr class="text-white-50"><th>Technique</th><th class="text-center">Artifact Count</th></tr></thead>
+                <tbody>
+                    {% for row in query1_theme_analysis %}
+                    <tr>
+                        <td>{{ row.technique }}</td>
+                        <td class="text-center"><span class="badge bg-warning text-dark">{{ row.artifact_count }}</span></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="text-white-50 text-center py-2 small">No exhibition data found.</p>
+        {% endif %}
+    </div>
+
+    <!-- QUERY 2 -->
+    <div class="glass-panel p-4 mb-4 shadow-lg">
+        <h5 class="fw-bold mb-1 text-success">
+            <i class="fas fa-star me-2"></i>Query 2 — Versatile Artists
+            <small class="text-white-50 fw-normal">(JOIN, COUNT, HAVING &gt; 2)</small>
+        </h5>
+        <p class="small text-white-50 mb-3">
+            <span class="badge bg-success bg-opacity-25 border border-success text-success">Artists belonging to more than 2 (3+) art movements</span>
+        </p>
+        {% if query2_versatile_artists %}
+        <div class="table-responsive">
+            <table class="table table-dark table-sm table-hover m-0">
+                <thead><tr class="text-white-50"><th>Artist Name</th><th class="text-center">Movement Count</th></tr></thead>
+                <tbody>
+                    {% for row in query2_versatile_artists %}
+                    <tr>
+                        <td class="fw-bold">{{ row.artist_name }}</td>
+                        <td class="text-center"><span class="badge bg-success">{{ row.movement_count }} movements</span></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="text-white-50 text-center py-2 small">No artist belongs to more than 2 movements.</p>
+        {% endif %}
+    </div>
+
+    <!-- QUERY 3 -->
+    <div class="glass-panel p-4 mb-4 shadow-lg">
+        <h5 class="fw-bold mb-1 text-danger">
+            <i class="fas fa-eye-slash me-2"></i>Query 3 — Never Exhibited Artifacts
+            <small class="text-white-50 fw-normal">(LEFT JOIN + IS NULL)</small>
+        </h5>
+        <p class="small text-white-50 mb-3">Artifacts with no record in Exhibition_Artifact table. Showing first 20.</p>
+        {% if query3_never_exhibited %}
+        <div class="table-responsive">
+            <table class="table table-dark table-sm table-hover m-0">
+                <thead><tr class="text-white-50"><th>ID</th><th>Title</th><th>Technique</th><th>Era</th></tr></thead>
+                <tbody>
+                    {% for row in query3_never_exhibited %}
+                    <tr>
+                        <td class="text-secondary">{{ row.artifact_id }}</td>
+                        <td>{{ row.title }}</td>
+                        <td><span class="badge bg-secondary">{{ row.technique or 'N/A' }}</span></td>
+                        <td>{{ row.era or 'N/A' }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="text-white-50 text-center py-2 small">All artifacts are exhibited!</p>
+        {% endif %}
+    </div>
+
+    <!-- QUERY 4 -->
+    <div class="glass-panel p-4 mb-4 shadow-lg">
+        <h5 class="fw-bold mb-1 text-info">
+            <i class="fas fa-route me-2"></i>Query 4 — Custom Tour Route
+            <small class="text-white-50 fw-normal">(JOIN &amp; sequence_order)</small>
+        </h5>
+        <p class="small text-white-50 mb-2">Rooms filtered by technique, ordered by <code class="text-warning">sequence_order</code>.</p>
+        <form method="GET" class="d-flex gap-2 mb-3" action="{{ url_for('dashboard') }}#tab-queries">
+            <select name="technique" class="form-select form-select-sm w-auto bg-dark text-white border-secondary">
+                {% for tech in ['Oil Painting','Carving','Casting','Engraving','Pottery','Sculpting'] %}
+                <option value="{{ tech }}" {% if tech == selected_technique %}selected{% endif %}>{{ tech }}</option>
+                {% endfor %}
+            </select>
+            <input type="hidden" name="sort" value="{{ sort_by }}">
+            <input type="hidden" name="direction" value="{{ direction }}">
+            <button class="btn btn-sm btn-info text-dark fw-bold">Run Query</button>
+        </form>
+        {% if query4_tour_route %}
+        <div class="table-responsive">
+            <table class="table table-dark table-sm table-hover m-0">
+                <thead><tr class="text-white-50"><th>Order</th><th>Room</th><th>Exhibition</th></tr></thead>
+                <tbody>
+                    {% for row in query4_tour_route %}
+                    <tr>
+                        <td><span class="badge bg-info text-dark">{{ row.sort_order }}</span></td>
+                        <td class="fw-bold">{{ row.room_name }}</td>
+                        <td class="text-white-50">{{ row.exhibition_title }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="text-white-50 text-center py-2 small">No rooms for: {{ selected_technique }}</p>
+        {% endif %}
+    </div>
+
+    <!-- QUERY 5 -->
+    <div class="glass-panel p-4 mb-4 shadow-lg" style="border:1px solid rgba(255,193,7,0.3);">
+        <h5 class="fw-bold mb-1 text-warning">
+            <i class="fas fa-calendar-times me-2"></i>Query 5 — Double Booking Check
+            <small class="text-white-50 fw-normal">(Date Overlap Detection)</small>
+        </h5>
+        <p class="small text-white-50 mb-3">Exhibitions in the same room with overlapping dates — potential scheduling conflicts.</p>
+        {% if query5_double_booking %}
+        <div class="alert py-2 mb-3" style="background:rgba(220,53,69,0.2); border:1px solid rgba(220,53,69,0.4); color:#ff8a8a; border-radius:8px; font-size:0.82rem;">
+            <i class="fas fa-exclamation-triangle me-2"></i>
+            <strong>{{ query5_double_booking|length }} conflict(s) detected!</strong> Room scheduling conflicts found.
+        </div>
+        <div class="table-responsive">
+            <table class="table table-dark table-sm table-hover m-0">
+                <thead>
+                    <tr class="text-white-50">
+                        <th>Room</th><th>Exhibition 1</th><th>Dates 1</th>
+                        <th>Exhibition 2</th><th>Dates 2</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in query5_double_booking %}
+                    <tr style="background:rgba(220,53,69,0.08);">
+                        <td class="fw-bold text-warning">{{ row.room_name }}</td>
+                        <td>{{ row.title1 }}</td>
+                        <td><small class="text-danger">{{ row.start1 }} → {{ row.end1 }}</small></td>
+                        <td>{{ row.title2 }}</td>
+                        <td><small class="text-danger">{{ row.start2 }} → {{ row.end2 }}</small></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="alert py-2 mb-0" style="background:rgba(25,135,84,0.2); border:1px solid rgba(25,135,84,0.4); color:#7dff9e; border-radius:8px;">
+            <i class="fas fa-check-circle me-2"></i>No booking conflicts detected!
+        </div>
+        {% endif %}
+    </div>
+
+</div><!-- /tab-queries -->
+
+<!-- ═══ TAB 2: ARTIFACTS ═══════════════════════════════════════════════════ -->
+<div class="tab-pane fade" id="tab-artifacts">
+    <div class="glass-panel p-0 overflow-hidden shadow-lg">
+        <div class="table-responsive">
+            <table class="table table-dark table-hover m-0 align-middle">
+                <thead class="bg-black bg-opacity-25">
+                    <tr>
+                        <th class="ps-4" style="width:10%;">
+                            <a href="{{ url_for('dashboard', sort='artifact_id', direction='asc' if sort_by=='artifact_id' and direction=='desc' else 'desc') }}"
+                               class="text-white text-decoration-none">
+                                ID {% if sort_by=='artifact_id' %}{{ '🔼' if direction=='asc' else '🔽' }}{% else %}↕️{% endif %}
+                            </a>
+                        </th>
+                        <th style="width:35%;">
+                            <a href="{{ url_for('dashboard', sort='title', direction='asc' if sort_by=='title' and direction=='desc' else 'desc') }}"
+                               class="text-white text-decoration-none">
+                                Title {% if sort_by=='title' %}{{ '🔼' if direction=='asc' else '🔽' }}{% else %}↕️{% endif %}
+                            </a>
+                        </th>
+                        <th style="width:20%;">
+                            <a href="{{ url_for('dashboard', sort='era', direction='asc' if sort_by=='era' and direction=='desc' else 'desc') }}"
+                               class="text-white text-decoration-none">
+                                Era {% if sort_by=='era' %}{{ '🔼' if direction=='asc' else '🔽' }}{% else %}↕️{% endif %}
+                            </a>
+                        </th>
+                        <th>Technique</th>
+                        <th class="text-center">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for art in artifacts %}
+                    <tr>
+                        <td class="ps-4 text-secondary">{{ art.artifact_id }}</td>
+                        <td class="fw-bold">{{ art.title }}</td>
+                        <td><span class="badge bg-secondary bg-opacity-25">{{ art.era }}</span></td>
+                        <td class="text-white-50 small">{{ art.technique or '—' }}</td>
+                        <td class="text-center">
+                            <div class="d-flex justify-content-center gap-2">
+                                <a href="{{ url_for('edit_artifact', id=art.artifact_id) }}"
+                                   class="btn btn-sm btn-outline-warning px-3">Edit</a>
+                                <a href="{{ url_for('delete_artifact', id=art.artifact_id) }}"
+                                   class="btn btn-sm btn-outline-danger px-3"
+                                   onclick="return confirm('Delete this artifact?')">Delete</a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="5" class="text-center py-5 text-secondary">No artifacts in database.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div><!-- /tab-artifacts -->
+
+<!-- ═══ TAB 3: EXHIBITIONS ══════════════════════════════════════════════════ -->
+<div class="tab-pane fade" id="tab-exhibitions">
+
+    <!-- Add Exhibition Form -->
+    <div class="glass-panel p-4 mb-4 shadow-lg">
+        <h6 class="fw-bold mb-3 text-success"><i class="fas fa-plus-circle me-2"></i>Add New Exhibition</h6>
+        <form action="{{ url_for('add_exhibition') }}" method="POST">
+            <div class="row g-2">
+                <div class="col-md-4">
+                    <input type="text" name="title" class="form-control bg-dark text-white border-secondary py-2"
+                           placeholder="Exhibition Title" required>
+                </div>
+                <div class="col-md-3">
+                    <input type="text" name="theme" class="form-control bg-dark text-white border-secondary py-2"
+                           placeholder="Theme">
+                </div>
+                <div class="col-md-2">
+                    <input type="date" name="start_date" class="form-control bg-dark text-white border-secondary py-2" required>
+                </div>
+                <div class="col-md-2">
+                    <input type="date" name="end_date" class="form-control bg-dark text-white border-secondary py-2" required>
+                </div>
+                <div class="col-md-3">
+                    <select name="room_id" class="form-select bg-dark text-white border-secondary py-2" required>
+                        <option value="">Select Room…</option>
+                        {% for room in all_rooms %}
+                        <option value="{{ room.room_id }}">{{ room.room_name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-success w-100 fw-bold">Add</button>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <!-- Exhibitions Table -->
+    <div class="glass-panel p-0 overflow-hidden shadow-lg">
+        <div class="table-responsive">
+            <table class="table table-dark table-hover m-0 align-middle">
+                <thead class="bg-black bg-opacity-25">
+                    <tr class="text-white-50 small">
+                        <th class="ps-4">Title</th><th>Theme</th>
+                        <th>Room</th><th>Curator</th>
+                        <th>Start</th><th>End</th><th class="text-center">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for exh in all_exhibitions %}
+                    <tr>
+                        <td class="ps-4 fw-bold">{{ exh.title }}</td>
+                        <td><span class="badge bg-info bg-opacity-25" style="color:#7ddcf5;">{{ exh.theme }}</span></td>
+                        <td class="text-white-50">{{ exh.room_name }}</td>
+                        <td class="text-white-50">{{ exh.staff_name }}</td>
+                        <td class="small text-white-50">{{ exh.start_date }}</td>
+                        <td class="small text-white-50">{{ exh.end_date }}</td>
+                        <td class="text-center">
+                            <a href="{{ url_for('delete_exhibition', id=exh.exhibition_id) }}"
+                               class="btn btn-sm btn-outline-danger px-3"
+                               onclick="return confirm('Delete exhibition?')">Delete</a>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="7" class="text-center py-4 text-secondary">No exhibitions.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div><!-- /tab-exhibitions -->
+
+<!-- ═══ TAB 4: ARTISTS ═══════════════════════════════════════════════════════ -->
+<div class="tab-pane fade" id="tab-artists">
+
+    <!-- Add Artist Form -->
+    <div class="glass-panel p-4 mb-4 shadow-lg">
+        <h6 class="fw-bold mb-3 text-warning"><i class="fas fa-plus-circle me-2"></i>Add New Artist</h6>
+        <form action="{{ url_for('add_artist') }}" method="POST">
+            <div class="row g-2">
+                <div class="col-md-3">
+                    <input type="text" name="name" class="form-control bg-dark text-white border-secondary py-2"
+                           placeholder="Artist Name" required>
+                </div>
+                <div class="col-md-2">
+                    <input type="text" name="nationality" class="form-control bg-dark text-white border-secondary py-2"
+                           placeholder="Nationality">
+                </div>
+                <div class="col-md-1">
+                    <input type="number" name="birth_year" class="form-control bg-dark text-white border-secondary py-2"
+                           placeholder="Born" min="0" max="2025">
+                </div>
+                <div class="col-md-1">
+                    <input type="number" name="death_year" class="form-control bg-dark text-white border-secondary py-2"
+                           placeholder="Died" min="0" max="2025">
+                </div>
+                <div class="col-md-3">
+                    <input type="text" name="bio" class="form-control bg-dark text-white border-secondary py-2"
+                           placeholder="Short biography">
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-warning text-dark w-100 fw-bold">Add</button>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <!-- Artists Table -->
+    <div class="glass-panel p-0 overflow-hidden shadow-lg">
+        <div class="table-responsive">
+            <table class="table table-dark table-hover m-0 align-middle">
+                <thead class="bg-black bg-opacity-25">
+                    <tr class="text-white-50 small">
+                        <th class="ps-4">Name</th><th>Nationality</th>
+                        <th class="text-center">Years</th>
+                        <th class="text-center">Movements</th>
+                        <th class="text-center">Artifacts</th>
+                        <th class="text-center">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for ar in all_artists %}
+                    <tr>
+                        <td class="ps-4 fw-bold">{{ ar.name }}</td>
+                        <td><span class="badge" style="background:rgba(255,255,255,0.1); border:1px solid rgba(255,255,255,0.15);">{{ ar.nationality or '—' }}</span></td>
+                        <td class="text-center text-white-50 small">
+                            {{ ar.birth_year or '?' }} — {{ ar.death_year or 'present' }}
+                        </td>
+                        <td class="text-center"><span class="badge bg-success">{{ ar.movement_count }}</span></td>
+                        <td class="text-center"><span class="badge bg-primary">{{ ar.artifact_count }}</span></td>
+                        <td class="text-center">
+                            <a href="{{ url_for('delete_artist', id=ar.artist_id) }}"
+                               class="btn btn-sm btn-outline-danger px-3"
+                               onclick="return confirm('Delete artist?')">Delete</a>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="6" class="text-center py-4 text-secondary">No artists.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div><!-- /tab-artists -->
+
+<!-- ═══ TAB 5: ANALYTICS ════════════════════════════════════════════════════ -->
+<div class="tab-pane fade" id="tab-analytics">
+    <div class="row g-4">
+        <div class="col-md-6">
+            <div class="glass-panel p-4 shadow-lg h-100">
+                <h5 class="fw-bold mb-3 text-warning"><i class="fas fa-users-cog me-2"></i>Staff Performance</h5>
+                <table class="table table-dark table-sm m-0">
+                    <thead><tr class="text-white-50"><th>Staff Name</th><th class="text-center">Artifacts Added</th></tr></thead>
+                    <tbody>
+                        {% for s in staff_reports %}
+                        <tr>
+                            <td>{{ s.username }}</td>
+                            <td class="text-center"><span class="badge bg-primary">{{ s.artifact_count }}</span></td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="glass-panel p-4 shadow-lg h-100">
+                <h5 class="fw-bold mb-3 text-info"><i class="fas fa-chart-pie me-2"></i>Material Distribution</h5>
+                <table class="table table-dark table-sm m-0">
+                    <thead><tr class="text-white-50"><th>Material</th><th class="text-center">Count / Share</th></tr></thead>
+                    <tbody>
+                        {% for mat in material_analytics %}
+                        <tr>
+                            <td>{{ mat.material }}</td>
+                            <td>
+                                <div class="progress" style="height:8px; background:rgba(255,255,255,0.1);">
+                                    <div class="progress-bar bg-info"
+                                         style="width:{{ (mat.count / total_count * 100)|round(1) if total_count > 0 else 0 }}%">
+                                    </div>
+                                </div>
+                                <small class="text-white-50" style="font-size:0.65rem;">{{ mat.count }} items</small>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div><!-- /tab-analytics -->
+
+</div><!-- /tab-content -->
+
+<style>
+    .nav-pills .nav-link { color: rgba(255,255,255,0.6); background: rgba(255,255,255,0.06); border-radius: 8px; padding: 8px 16px; font-size: 0.85rem; transition: 0.3s; }
+    .nav-pills .nav-link:hover { color: white; background: rgba(255,255,255,0.12); }
+    .nav-pills .nav-link.active { background: linear-gradient(135deg, #ffc107, #ff9800); color: #1e3c72; }
+    .glass-panel { background: rgba(255,255,255,0.05); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.1); border-radius: 15px; }
+    .table-dark { --bs-table-bg: transparent; }
+    .form-control:focus, .form-select:focus { border-color: #ffc107 !important; box-shadow: 0 0 0 2px rgba(255,193,7,0.2) !important; }
+</style>
+
+<!-- Tab URL Hash Management -->
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const hash = window.location.hash;
+    if (hash) {
+        const tabEl = document.querySelector(`[href="${hash}"]`);
+        if (tabEl) { new bootstrap.Tab(tabEl).show(); }
+    }
+    document.querySelectorAll('[data-bs-toggle="pill"]').forEach(el => {
+        el.addEventListener('shown.bs.tab', e => {
+            history.replaceState(null, null, e.target.getAttribute('href'));
+        });
+    });
+});
+</script>
+
+{% endblock %}

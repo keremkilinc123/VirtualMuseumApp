@@ -1,0 +1,156 @@
+{% extends "base.html" %}
+{% block content %}
+
+<!-- Visitor Karşılama Paneli -->
+<div class="glass-panel mb-4 p-4 d-flex justify-content-between align-items-center shadow-lg">
+    <div>
+        <h2 class="m-0 fw-bold">
+            <span class="text-info">👤</span> Welcome, {{ session.name }}!
+        </h2>
+        <p class="text-white-50 m-0 small mt-1">
+            {% if visitor_info %}
+                Member since {{ visitor_info.registration_date }}
+                {% if visitor_info.preferences %}
+                 · Interests: <span class="text-info">{{ visitor_info.preferences }}</span>
+                {% endif %}
+            {% endif %}
+        </p>
+    </div>
+    <a href="{{ url_for('gallery') }}" class="btn btn-glass px-4 py-2 fw-bold">
+        <i class="fas fa-images me-2"></i>Browse Gallery
+    </a>
+</div>
+
+<!-- İstatistik Kartları -->
+<div class="row mb-4 g-3">
+    <div class="col-md-3">
+        <div class="visitor-stat-card">
+            <div style="font-size:2rem;">🏺</div>
+            <h3 class="fw-bold text-warning mt-2 mb-0">{{ total_artifacts }}</h3>
+            <small class="text-white-50 text-uppercase" style="font-size:0.7rem; letter-spacing:1px;">Total Artifacts</small>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="visitor-stat-card">
+            <div style="font-size:2rem;">🗺️</div>
+            <h3 class="fw-bold text-info mt-2 mb-0">{{ my_tours|length }}</h3>
+            <small class="text-white-50 text-uppercase" style="font-size:0.7rem; letter-spacing:1px;">My Tours</small>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="visitor-stat-card">
+            <div style="font-size:2rem;">🖼️</div>
+            <h3 class="fw-bold text-success mt-2 mb-0">{{ recent_exhibitions|length }}</h3>
+            <small class="text-white-50 text-uppercase" style="font-size:0.7rem; letter-spacing:1px;">Active Exhibitions</small>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="visitor-stat-card">
+            <div style="font-size:2rem;">🏛️</div>
+            <h3 class="fw-bold text-danger mt-2 mb-0">{{ rooms|length }}</h3>
+            <small class="text-white-50 text-uppercase" style="font-size:0.7rem; letter-spacing:1px;">Virtual Rooms</small>
+        </div>
+    </div>
+</div>
+
+<!-- İki Sütun: Turlarım + Aktif Sergiler -->
+<div class="row mb-4 g-3">
+
+    <!-- Turlarım -->
+    <div class="col-md-6">
+        <div class="glass-panel p-4 shadow-lg h-100">
+            <h5 class="fw-bold mb-3 text-info">
+                <i class="fas fa-route me-2"></i>My Planned Tours
+            </h5>
+            {% if my_tours %}
+                {% for tour in my_tours %}
+                <div class="p-3 mb-2 rounded-3" style="background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.08);">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <div class="fw-bold">{{ tour.title }}</div>
+                            <div class="small text-white-50">{{ tour.description }}</div>
+                        </div>
+                        <span class="badge bg-info text-dark ms-2">{{ tour.room_count }} rooms</span>
+                    </div>
+                    <small class="text-white-50 d-block mt-1">
+                        <i class="fas fa-calendar-alt me-1"></i>{{ tour.created_at }}
+                    </small>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="text-center py-4 text-white-50">
+                    <i class="fas fa-map-marked-alt fa-3x mb-3 opacity-25"></i>
+                    <p>You haven't planned any tours yet.</p>
+                    <a href="{{ url_for('virtual_tour') }}" class="btn btn-sm btn-outline-info">
+                        Explore Virtual Tours
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Aktif Sergiler -->
+    <div class="col-md-6">
+        <div class="glass-panel p-4 shadow-lg h-100">
+            <h5 class="fw-bold mb-3 text-success">
+                <i class="fas fa-theater-masks me-2"></i>Latest Exhibitions
+            </h5>
+            {% for exh in recent_exhibitions %}
+            <div class="p-3 mb-2 rounded-3" style="background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.08);">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="fw-bold">{{ exh.title }}</div>
+                        <small class="text-white-50">
+                            <i class="fas fa-door-open me-1"></i>{{ exh.room_name }}
+                            &nbsp;·&nbsp;
+                            <i class="fas fa-images me-1"></i>{{ exh.artifact_count }} artifacts
+                        </small>
+                    </div>
+                    <span class="badge" style="background:rgba(40,167,69,0.3); border:1px solid rgba(40,167,69,0.5); color:#7dff9e; font-size:0.65rem;">
+                        {{ exh.theme }}
+                    </span>
+                </div>
+                <small class="text-white-50 d-block mt-1">
+                    <i class="fas fa-calendar-alt me-1"></i>{{ exh.start_date }} → {{ exh.end_date }}
+                </small>
+            </div>
+            {% else %}
+                <p class="text-white-50 text-center py-3">No exhibitions found.</p>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<!-- Sanal Odalar -->
+<div class="glass-panel p-4 shadow-lg mb-4">
+    <h5 class="fw-bold mb-3 text-warning">
+        <i class="fas fa-door-open me-2"></i>Explore Virtual Rooms
+    </h5>
+    <div class="row g-3">
+        {% for room in rooms %}
+        <div class="col-md-4">
+            <div class="p-3 rounded-3 h-100" style="background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.1); transition:all 0.3s ease;"
+                 onmouseover="this.style.background='rgba(255,255,255,0.1)'; this.style.transform='translateY(-3px)'"
+                 onmouseout="this.style.background='rgba(255,255,255,0.05)'; this.style.transform='translateY(0)'">
+                <div class="fw-bold mb-1">🚪 {{ room.room_name }}</div>
+                <p class="small text-white-50 mb-2">{{ room.description[:80] }}{% if room.description|length > 80 %}...{% endif %}</p>
+                <div class="d-flex gap-2 flex-wrap">
+                    <span class="badge bg-primary bg-opacity-25" style="border:1px solid rgba(13,110,253,0.3); font-size:0.65rem;">
+                        {{ room.exhibition_count }} exhibitions
+                    </span>
+                    <span class="badge bg-warning bg-opacity-25" style="border:1px solid rgba(255,193,7,0.3); font-size:0.65rem; color:#ffc107;">
+                        {{ room.artifact_count }} artifacts
+                    </span>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    <div class="text-center mt-3">
+        <a href="{{ url_for('virtual_tour') }}" class="btn btn-outline-warning px-4">
+            <i class="fas fa-map-signs me-2"></i>View All Tours & Rooms
+        </a>
+    </div>
+</div>
+
+{% endblock %}

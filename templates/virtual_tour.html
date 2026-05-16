@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="glass-panel text-center mb-4 py-4">
+    <h1 class="display-5 fw-bold">🌐 Virtual Museum Tours</h1>
+    <p class="lead text-white-50">Explore curated rooms and planned routes from our live database.</p>
+</div>
+
+<!-- VIRTUAL ROOMS (VERİTABANINDAN) -->
+<div class="glass-panel mb-4">
+    <h4 class="fw-bold mb-3 text-warning"><i class="fas fa-door-open me-2"></i>Virtual Rooms</h4>
+    {% if rooms %}
+    <div class="row g-3">
+        {% for room in rooms %}
+        <div class="col-md-4">
+            <div class="card text-white h-100" style="background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.15); border-radius:12px;">
+                <div class="card-body">
+                    <h6 class="card-title text-warning fw-bold">
+                        <i class="fas fa-door-open me-2"></i>{{ room.room_name }}
+                    </h6>
+                    <p class="small text-white-50 mb-2">{{ room.description or 'No description.' }}</p>
+                    <hr class="border-secondary my-2">
+                    <div class="d-flex justify-content-between small">
+                        <span><i class="fas fa-users me-1 text-info"></i>Capacity: {{ room.capacity or 'N/A' }}</span>
+                        <span><i class="fas fa-image me-1 text-success"></i>{{ room.artifact_count }} artworks</span>
+                    </div>
+                    <div class="text-center mt-2">
+                        <span class="badge bg-primary">{{ room.exhibition_count }} exhibition(s)</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <p class="text-white-50 text-center py-3">No virtual rooms found. Please populate the database first.</p>
+    {% endif %}
+</div>
+
+<!-- TURLAR VE ROTA (sequence_order ile sıralı) -->
+<div class="glass-panel mb-4">
+    <h4 class="fw-bold mb-3 text-info"><i class="fas fa-route me-2"></i>Planned Tour Routes</h4>
+    {% if tours %}
+    <div class="row g-4">
+        {% for tour in tours %}
+        <div class="col-md-6">
+            <div class="glass-panel h-100" style="border-top: 3px solid #0dcaf0;">
+                <h6 class="fw-bold text-info">{{ tour.title }}</h6>
+                <p class="small text-white-50 mb-2">{{ tour.description or '' }}</p>
+                <div class="small text-white-50 mb-3">
+                    <i class="fas fa-user me-1"></i>{{ tour.visitor_name or 'Anonymous' }} &nbsp;|&nbsp;
+                    <i class="fas fa-calendar me-1"></i>{{ tour.created_at }}
+                </div>
+                {% if tour_routes.get(tour.tour_id) %}
+                <p class="small fw-bold text-white-50 mb-1">Route (sequence_order):</p>
+                <ul class="list-unstyled small">
+                    {% for step in tour_routes[tour.tour_id] %}
+                    <li class="mb-1">
+                        <span class="badge bg-warning text-dark me-2">{{ step.sequence_order }}</span>
+                        <i class="fas fa-chevron-right me-1 text-white-50"></i>{{ step.room_name }}
+                    </li>
+                    {% endfor %}
+                </ul>
+                {% else %}
+                <p class="small text-white-50">No rooms assigned yet.</p>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <p class="text-white-50 text-center py-3">No tours found in the database.</p>
+    {% endif %}
+</div>
+
+<!-- DÜNYANIN ÜNLÜ MÜZELERİ (statik kısım korundu) -->
+<div class="glass-panel mb-4">
+    <h4 class="fw-bold mb-3 text-warning"><i class="fas fa-landmark me-2"></i>World-Famous Museums</h4>
+    <div class="row g-4">
+        <div class="col-md-6">
+            <div class="glass-panel h-100">
+                <h5 class="mb-2"><i class="fas fa-landmark me-2"></i>The British Museum</h5>
+                <p class="small text-white-50">Explore 2 million years of human history through interactive maps.</p>
+                <div class="ratio ratio-16x9 rounded overflow-hidden mb-3">
+                    <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2482.7516812845495!2d-0.12888632314560755!3d51.51941651000673!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x48761b3145893111%3A0x69c2df3649ba30e!2sThe%20British%20Museum!5e0!3m2!1str!2str!4v1714643000000!5m2!1str!2str" allowfullscreen="" loading="lazy"></iframe>
+                </div>
+                <a href="https://www.britishmuseum.org/collection/galleries" target="_blank" class="btn btn-outline-light btn-sm w-100">Official Virtual Gallery</a>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="glass-panel h-100">
+                <h5 class="mb-2"><i class="fas fa-palette me-2"></i>The Louvre, Paris</h5>
+                <p class="small text-white-50">Visit the world's largest art museum virtually.</p>
+                <div class="ratio ratio-16x9 rounded overflow-hidden mb-3">
+                    <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2624.8733306915123!2d2.3350917769359144!3d48.860614500609355!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x47e671d877937b0f%3A0xb975fcfa192f84d4!2sLouvre%20Müzesi!5e0!3m2!1str!2str!4v1714643100000!5m2!1str!2str" allowfullscreen="" loading="lazy"></iframe>
+                </div>
+                <a href="https://www.louvre.fr/en/online-tours" target="_blank" class="btn btn-outline-light btn-sm w-100">Official Virtual Gallery</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
